@@ -1,38 +1,103 @@
-# **Common String Issues**
+# **Feature Engineering Fundamentals**
 
-## **What are String Issues in Data?**
+### **4.1 Feature Creation**
 
-String issues refer to **inconsistencies, unwanted characters, or formatting problems** in text data that affect analysis.
+### **Definition**
 
-## **Why String Cleaning is Important?**
+Feature Creation is the process of **generating new variables (features)** from existing data to improve the **predictive power, interpretability, and analytical value** of a dataset.
 
-* Ensures **data consistency**
-* Prevents **incorrect grouping or matching**
-* Improves **data quality and readability**
-
-👉 Even small inconsistencies (like spaces or casing) can cause mismatches in joins and aggregations 
+In EDA, feature creation helps uncover **hidden patterns and relationships** that are not directly visible in raw data.
 
 ---
 hideInToc: true
 ---
-# **Major Types of String Issues**
 
-## **1. Leading & Trailing Spaces**
+### **Key Concepts / Components**
 
-### **Definition**
+#### **1. Derived Features**
 
-Extra spaces at the **beginning or end** of strings.
+Derived features are created by applying **mathematical or logical transformations** to existing variables.
 
-### **Problem**
+**Examples:**
 
-* `"Alice"` ≠ `" Alice "`
-* Causes mismatch in:
+* Total Price = Quantity × Unit Price
+* Age from Date of Birth
+* Profit = Revenue − Cost
 
-  * Joins
-  * Grouping
-  * Filtering
+**Purpose:**
 
-👉 Whitespace inconsistencies can break comparisons and analysis ([Vultr Docs][2])
+* Simplify relationships
+* Capture meaningful insights
+
+---
+hideInToc: true
+transition: fade
+---
+
+#### **2. Domain-Based Feature Engineering**
+
+Features created using **domain knowledge** about the dataset.
+
+**Examples:**
+
+* In finance → Debt-to-Income ratio
+* In e-commerce → Customer Lifetime Value
+* In education → Performance categories (Pass/Fail)
+
+**Importance:**
+
+* Adds real-world relevance
+* Improves model interpretability
+
+---
+hideInToc: true
+transition: fade
+---
+
+#### **3. Interaction Features**
+
+Interaction features capture the **combined effect of two or more variables**.
+
+**Examples:**
+
+* Study Hours × Sleep Hours
+* Price × Discount
+* Age × Experience
+
+**Purpose:**
+
+* Capture non-linear relationships
+* Improve model performance
+
+---
+hideInToc: true
+transition: fade
+---
+
+#### **4. Transformation-Based Features**
+
+Applying transformations to modify data distribution:
+
+* Log transformation
+* Square / square root transformation
+* Scaling-based transformations
+
+**Purpose:**
+
+* Handle skewness
+* Normalize data
+
+---
+hideInToc: true
+transition: fade
+---
+
+### **Why It Matters (in EDA context)**
+
+* Enhances **data representation**
+* Improves **model performance**
+* Reveals **hidden relationships**
+* Reduces reliance on raw features
 
 ---
 layout: two-cols
@@ -40,477 +105,417 @@ layoutClass: gap-5
 hideInToc: true
 ---
 
-## **Example**
+### **Common Methods / Techniques**
 
-```python
+Using **Pandas**:
+
+```python 
 import pandas as pd
 
-df = pd.DataFrame({
-    "Name": [" Alice", "Bob ", " Charlie "]
+data = pd.DataFrame({
+    "Quantity": [2, 5, 3],
+    "Unit_Price": [100, 200, 150],
+    "Revenue": [500, 1200, 700],
+    "Cost": [300, 800, 400]
 })
 
-print(df)
-```
+# Derived Feature
+data["Total_Price"] = data["Quantity"] * data["Unit_Price"]
+# Profit Feature
+data["Profit"] = data["Revenue"] - data["Cost"]
+# Interaction Feature
+data["Value_Interaction"] = data["Quantity"] * data["Revenue"]
 
-### **Output**
-
-```text
-       Name
-0     Alice
-1      Bob 
-2   Charlie 
+print(data)
 ```
 
 :: right ::
 
-## **Fix**
-
-```python
-df["Name_clean"] = df["Name"].str.strip()
-print(df)
-```
-
-### **Output**
+### **Sample Output**
 
 ```text
-       Name Name_clean
-0     Alice      Alice
-1      Bob        Bob
-2   Charlie     Charlie
+   Quantity  Unit_Price  Revenue  Cost  Total_Price  Profit  Value_Interaction
+0         2         100      500   300          200     200               1000
+1         5         200     1200   800         1000     400               6000
+2         3         150      700   400          450     300               2100
 ```
 
-### **Explanation**
-
-* `.str.strip()` removes:
-
-  * spaces
-  * tabs
-  * newlines
-
-👉 Standard method for whitespace cleaning
 
 ---
 hideInToc: true
 ---
 
-## **2. Case Inconsistency**
+### **Examples & Interpretation**
+
+* **Total_Price** → Combines quantity and price for better insight
+* **Profit** → More meaningful than revenue alone
+* **Interaction Feature** → Captures combined effect
+
+**Insight:**
+New features provide **richer information than original variables alone**.
+
+
+---
+hideInToc: true
+---
+
+### **Best Practices / Considerations**
+
+* Focus on **relevance, not quantity** of features
+
+* Avoid creating:
+
+  * Redundant features
+  * Highly correlated duplicates
+
+* Use **domain knowledge wherever possible**
+
+* Validate feature usefulness using:
+
+  * Correlation
+  * Statistical tests
+
+* Keep features:
+
+  * Interpretable
+  * Scalable
+
+
+---
+hideInToc: true
+---
+
+### **Key Insight for EDA**
+
+* Raw data → Limited insight
+* Engineered features → Enhanced understanding
+
+Feature creation is a **bridge between raw data and meaningful analysis**, and plays a crucial role in both:
+
+* EDA
+* Machine Learning pipelines
+
+---
+hideInToc: true
+---
+
+### **4.2 Binning (Discretization)**
+
 
 ### **Definition**
 
-Problems caused by **different capitalization** of the same text.
+Binning (Discretization) is the process of **converting continuous numerical variables into discrete categories (bins or intervals)**. It simplifies data by grouping values into ranges, making patterns easier to analyze and interpret.
 
-### **Problem**
+In EDA, binning helps transform complex numerical distributions into **structured categorical insights**.
 
-* Variations like:
+---
+hideInToc: true
+---
 
-  * `"chennai"` vs `"Chennai"` vs `"CHENNAI"`
-* Leads to:
 
-  * Duplicate categories
-  * Search mismatches
-  * Data inconsistency
+### **Key Concepts / Components**
 
-👉 Case differences are common when combining data from multiple sources
+#### **1. Equal-Width Binning**
+
+* Divides the data range into **intervals of equal size**
+
+$$
+\text{Bin Width} = \frac{X_{max} - X_{min}}{k}
+$$
+
+* (k) = number of bins
+
+**Characteristics:**
+
+* Simple and easy to implement
+* Sensitive to outliers
+* May create uneven data distribution across bins
+
+---
+hideInToc: true
+---
+
+
+#### **2. Equal-Frequency Binning (Quantile Binning)**
+
+* Divides data such that **each bin contains approximately equal number of observations**
+
+**Characteristics:**
+
+* Balanced distribution across bins
+* Handles skewed data better
+* Bin widths may vary
+
+---
+hideInToc: true
+---
+
+
+#### **3. Custom Binning**
+
+* User-defined bins based on:
+
+  * Domain knowledge
+  * Business rules
+
+**Examples:**
+
+* Age groups:
+
+  * 0–18 → Child
+  * 19–60 → Adult
+  * 60+ → Senior
+
+**Advantages:**
+
+* Highly interpretable
+* Domain-specific relevance
+
+---
+hideInToc: true
+---
+
+
+#### **4. Labeling Bins**
+
+* Each bin can be assigned a **meaningful label**
+* Converts numeric data into categorical form
+
+---
+hideInToc: true
+---
+
+
+### **Why It Matters (in EDA context)**
+
+* Simplifies complex data distributions
+
+* Helps identify:
+
+  * Trends
+  * Patterns
+  * Segments
+
+* Useful for:
+
+  * Visualization
+  * Feature engineering
+  * Handling non-linear relationships
 
 ---
 layout: two-cols
-layoutClass: gap-10
+layoutClass: gap-5
 hideInToc: true
 ---
 
-## **Example**
+### **Common Methods / Techniques**
 
-```python
-df = pd.DataFrame({
-    "City": ["Chennai", "chennai", "CHENNAI"]
-})
-
-print(df)
-```
-
-### **Output**
-
-```text
-      City
-0  Chennai
-1  chennai
-2  CHENNAI
-```
-
-:: right ::
-
-## **Fix**
-
-```python
-df["City_clean"] = df["City"].str.lower()
-print(df)
-```
-
-### **Output**
-
-```text
-      City City_clean
-0  Chennai    chennai
-1  chennai    chennai
-2  CHENNAI    chennai
-```
-
-### **Other Options**
-
-```python
-df["City_clean"] = df["City"].str.upper()
-```
-
-```python
-df["City_clean"] = df["City"].str.title()
-```
-
----
-hideInToc: true
----
-
-## **3. Extra Spaces Within Text**
-
-### **Definition**
-
-Issues caused by **multiple or inconsistent spaces** inside strings.
-
-### **Problem**
-
-* Unexpected spaces:
-
-  * `"New   York"` instead of `"New York"`
-* Can lead to:
-
-  * Search mismatches
-  * Incorrect comparisons
-  * Data inconsistencies
-
-
----
-hideInToc: true
----
-
-## **Example**
-
-```python
-df = pd.DataFrame({
-    "City": ["New   York", "Los  Angeles"]
-})
-```
-
-## **Fix (Using Regex)**
-
-```python
-df["City_clean"] = df["City"].str.replace(r"\s+", " ", regex=True)
-print(df)
-```
-
-### **Output**
-
-```text
-           City    City_clean
-0   New   York     New York
-1  Los  Angeles  Los Angeles
-```
-
-### **Explanation**
-
-* `\s+` → multiple spaces
-* Replace with single space
-
----
-hideInToc: true
----
-
-## **4. Special Characters & Noise**
-
-### **Definition**
-
-Unwanted characters like:
-
-* `@, #, $, %, !`
-* Symbols in text
-
-### **Problem**
-
-* `"John@123"` → invalid name
-* `"Price$100"` → noisy data
-
----
-hideInToc: true
----
-
-### **Example**
-
-```python
-df = pd.DataFrame({
-    "Name": ["John@123", "Alice#45"]
-})
-```
-
-## **Fix**
-
-```python
-df["Name_clean"] = df["Name"].str.replace(r"[^a-zA-Z]", "", regex=True)
-print(df)
-```
-
-### **Output**
-
-```text
-       Name Name_clean
-0  John@123       John
-1  Alice#45      Alice
-```
-
-### **Explanation**
-
-* Removes non-alphabet characters
-* Uses regex filtering
-
----
-hideInToc: true
----
-
-## **5. Encoding Issues**
-
-### **Definition**
-
-Problems due to **character encoding mismatches** (UTF-8, ASCII, etc.)
-
-### **Problem**
-
-* Strange symbols:
-
-  * `"cafÃ©"` instead of `"café"`
-* Hidden characters
-* Data corruption
-
-👉 Encoding inconsistencies are common when data comes from multiple sources ([Wisdoms][3])
-
----
-hideInToc: true
----
-
-### **Example**
-
-```python
-df = pd.read_csv("file.csv", encoding="utf-8")
-```
-
-### **Fix Options**
-
-* Use correct encoding:
-
-```python
-encoding="utf-8"
-encoding="latin1"
-```
-
-* Clean text:
-
-```python
-df["text"] = df["text"].str.encode("utf-8", "ignore").str.decode("utf-8")
-```
-
----
-hideInToc: true
----
-
-## **6. Typos & Inconsistent Labels**
-
-### **Definition**
-
-Errors caused by **spelling mistakes, inconsistent naming conventions, or variations in labels** across datasets.
-
-### **Problem**
-
-* Inconsistent labels:
-
-  * `"Customer ID"` vs `"Cust ID"` vs `"customer_id"`
-* Spelling mistakes:
-
-  * `"Recieved"` instead of `"Received"`
-* Mixed casing or formatting:
-
-  * `"USA"` vs `"Usa"` vs `"usa"`
----
-hideInToc: true
----
-
-## **Example**
-
-```python
-df = pd.DataFrame({
-    "City": ["Chennai", "Chennay", "Chenai"]
-})
-```
-
-## **Fix**
-
-```python
-df["City_clean"] = df["City"].replace({
-    "Chennay": "Chennai",
-    "Chenai": "Chennai"
-})
-```
-
-### **Output**
-
-```text
-       City City_clean
-0   Chennai    Chennai
-1  Chennay    Chennai
-2   Chenai    Chennai
-```
-
----
-hideInToc: true
----
-
-## **7. Mixed Data Types (String vs Numeric)**
-
-### **Definition**
-
-Issues caused by **inconsistent data types** in a single column, often numbers being stored as strings or text fields containing numeric values.
-
-### **Problem**
-
-* Arithmetic operations fail:
-
-  * `"100"` (string) + `50` (numeric) → error or unintended concatenation `"10050"`
-* Sorting problems:
-
-  * `"2"`, `"10"`, `"1"` (as strings) sorts as `"1"`, `"10"`, `"2"` instead of numeric order
-
-👉 Mixed types are common when **data comes from CSVs, Excel sheets, or user inputs**, and can silently corrupt analysis
-
----
-hideInToc: true
----
-
-## **Example**
-
-```python
-df = pd.DataFrame({
-    "Price": ["100", "200", "300"]
-})
-```
-
-## **Fix**
-
-```python
-df["Price"] = df["Price"].astype(int)
-```
-
-**Output:**
-
-```
-   Price
-0    100
-1    200
-2    300
-```
-
-
----
-hideInToc: true
----
-
-# **Real-World Example (Combined Cleaning)**
+Using **Pandas**:
 
 ```python
 import pandas as pd
 
-df = pd.DataFrame({
-    "Name": ["  ALICE  ", "bob@", "CharLie  "],
-    "City": ["Chennai", "chennai ", "CHENNAI"]
-})
-# Cleaning
-df["Name"] = df["Name"].str.strip().str.title().str.replace(r"[^a-zA-Z]", "", regex=True)
-df["City"] = df["City"].str.strip().str.lower()
+data = pd.Series([10, 20, 30, 40, 50, 60, 70, 80])
 
-print(df)
+# Equal-width binning
+bins = pd.cut(data, bins=3)
+print("Equal-width bins:\n", bins)
+
+# Equal-frequency binning
+qbins = pd.qcut(data, q=3)
+print("\nEqual-frequency bins:\n", qbins)
+
+# Custom binning
+custom_bins = pd.cut(data, bins=[0, 30, 60, 100], labels=["Low", "Medium", "High"])
+print("\nCustom bins:\n", custom_bins)
 ```
 
-### **Output**
+:: right ::
+
+### **Sample Output**
 
 ```text
-     Name     City
-0   Alice  chennai
-1     Bob  chennai
-2 Charlie  chennai
+Equal-width bins:
+(9.92, 33.33]     10, 20, 30
+(33.33, 56.67]    40, 50
+(56.67, 80.0]     60, 70, 80
+
+Equal-frequency bins:
+(9.999, 30.0]
+(30.0, 60.0]
+(60.0, 80.0]
+
+Custom bins:
+Low     10, 20, 30
+Medium  40, 50, 60
+High    70, 80
 ```
 
 ---
 hideInToc: true
 ---
 
-# **Key Takeaways**
 
-* Common string issues include:
+### **Examples & Interpretation**
 
-  * Spaces
-  * Case inconsistency
-  * Special characters
-  * Encoding issues
+* Equal-width → uniform intervals but uneven distribution
+* Equal-frequency → balanced data points per bin
+* Custom → meaningful segmentation
+
+**Insight:**
+Different binning methods serve different analytical purposes.
+
+---
+hideInToc: true
+---
+
+
+### **Best Practices / Considerations**
+
+* Avoid:
+
+  * Too many bins → overfitting
+  * Too few bins → loss of information
+
 * Use:
 
-  * `.str.strip()`
-  * `.str.lower() / upper()`
-  * `.str.replace()`
-* Always:
-  👉 **Standardize text before analysis**
+  * Equal-frequency for skewed data
+  * Custom bins for business insights
 
+* Always label bins clearly for interpretability
+
+* Validate bin effectiveness using:
+
+  * Visualization
+  * Distribution checks
+
+---
+hideInToc: true
+---
+
+
+### **Key Insight for EDA**
+
+* Continuous data → Detailed but complex
+* Binned data → Simplified and interpretable
+
+Binning is a powerful technique to **convert raw numerical data into meaningful segments**, making it easier to analyze trends and patterns.
 
 
 ---
 hideInToc: true
 ---
 
-# **4.2 String Operations in pandas**
+### **4.3 Encoding Categorical Variables**
 
-## **What are String Operations in pandas?**
+### **Definition**
 
-String operations in pandas allow you to **clean, transform, analyze, and manipulate text data efficiently** using built-in vectorized functions.
+Encoding Categorical Variables is the process of **converting categorical (non-numeric) data into numerical format** so that it can be used in statistical analysis and machine learning models.
 
-
----
-hideInToc: true
----
-
-## **Core Concept: `.str` Accessor**
-
-👉 In pandas, all string operations are performed using the **`.str` accessor**
-
-* Applies operations **element-wise** on a column
-* Works only on **string (object) type columns**
-* Avoids loops → faster and efficient
-
-📌 Example:
-
-```python
-df["column"].str.method()
-```
-
-👉 `.str` enables vectorized string processing across a Series without explicit loops ([FreeAcademy.ai][1])
+Since most algorithms require **numerical input**, encoding transforms categories into a **machine-readable representation** while preserving their meaning.
 
 
 ---
 hideInToc: true
 ---
 
-# **Categories of String Operations**
+### **Key Concepts / Components**
 
-# **1. Case Conversion Operations**
+#### **1. One-Hot Encoding (Dummy Encoding)**
 
-## **Methods**
+* Converts each category into a **separate binary column (0 or 1)**
 
-* `.str.lower()` → convert to lowercase
-* `.str.upper()` → convert to uppercase
-* `.str.title()` → capitalize each word
+**Example:**
 
+| Color | Red | Blue | Green |
+| ----- | --- | ---- | ----- |
+| Red   | 1   | 0    | 0     |
+| Blue  | 0   | 1    | 0     |
+
+**Characteristics:**
+
+* No ordinal relationship assumed
+* Increases dimensionality
+* Most commonly used method
+
+
+---
+hideInToc: true
+---
+
+#### **2. Label Encoding**
+
+* Assigns a **unique integer to each category**
+
+**Example:**
+
+* Red → 0
+* Blue → 1
+* Green → 2
+
+**Characteristics:**
+
+* Simple and memory-efficient
+* Introduces **false ordinal relationship**
+* Not suitable for nominal data in most models
+
+
+---
+hideInToc: true
+---
+
+#### **3. Ordinal Encoding**
+
+* Used when categories have a **natural order**
+
+**Example:**
+
+* Low → 1
+* Medium → 2
+* High → 3
+
+**Characteristics:**
+
+* Preserves ranking information
+* Suitable for ordered categories
+
+
+---
+hideInToc: true
+---
+
+#### **4. Dummy Variable Trap**
+
+* Occurs when one-hot encoded variables are **highly correlated (multicollinearity)**
+
+**Example:**
+
+* If all dummy variables are included, one can be predicted from others
+
+**Solution:**
+
+* Drop one dummy column:
+
+  * `k` categories → use `k-1` columns
+
+
+---
+hideInToc: true
+---
+
+### **Why It Matters (in EDA context)**
+
+* Converts categorical data into **usable numerical format**
+* Enables:
+
+  * Correlation analysis
+  * Statistical modeling
+* Helps uncover:
+
+  * Category-based patterns
+* Essential for:
+
+  * Machine learning pipelines
 
 
 ---
@@ -519,669 +524,110 @@ layoutClass: gap-5
 hideInToc: true
 ---
 
-## **Example**
+### **Common Methods / Techniques**
 
-```python
+Using **Pandas & Scikit-learn**:
+
+```python 
 import pandas as pd
+from sklearn.preprocessing import LabelEncoder
 
-df = pd.DataFrame({
-    "Name": ["ALICE", "bob", "ChArLiE"]
+data = pd.DataFrame({
+    "Color": ["Red", "Blue", "Green", "Red"]
 })
 
-df["lower"] = df["Name"].str.lower()
-df["upper"] = df["Name"].str.upper()
-df["title"] = df["Name"].str.title()
+# One-Hot Encoding
+one_hot = pd.get_dummies(data["Color"])
+print("One-Hot Encoding:\n", one_hot)
 
-print(df)
+# Label Encoding
+le = LabelEncoder()
+data["Label_Encoded"] = le.fit_transform(data["Color"])
+print("\nLabel Encoding:\n", data)
 ```
 
 :: right ::
 
-### **Output**
+### **Sample Output**
 
 ```text
-      Name   lower   upper    title
-0    ALICE   alice   ALICE    Alice
-1      bob     bob     BOB      Bob
-2  ChArLiE  charlie  CHARLIE  Charlie
-```
-
-## **Use Case**
-
-* Standardizing text before:
-
-  * grouping
-  * joining datasets
-
-
----
-hideInToc: true
----
-
-# **2. Whitespace Handling**
-
-## **Methods**
-
-* `.str.strip()` → remove both sides
-* `.str.lstrip()` → left side
-* `.str.rstrip()` → right side
-
-
----
-hideInToc: true
----
-
-## **Example**
-
-```python
-df = pd.DataFrame({
-    "Name": ["  Alice", "Bob  ", "  Charlie  "]
-})
-
-df["clean"] = df["Name"].str.strip()
-print(df)
-```
-
-### **Output**
-
-```text
-          Name    clean
-0        Alice    Alice
-1        Bob        Bob
-2    Charlie    Charlie
-```
-
-### **Insight**
-
-👉 Removes unwanted whitespace → improves matching accuracy 
-
-
----
-hideInToc: true
----
-
-# **3. String Replacement**
-
-## **Method**
-
-* `.str.replace()`
-
-### **Example**
-
-```python
-df = pd.DataFrame({
-    "Text": ["Price$100", "Price$200"]
-})
-
-df["clean"] = df["Text"].str.replace("$", "", regex=False)
-print(df)
-```
-
-### **Output**
-
-```text
-        Text   clean
-0  Price$100  Price100
-1  Price$200  Price200
-```
-
-
-### **Insight**
-
-* Works like Python `replace()` but applies to entire column
-
----
-hideInToc: true
----
-
-# **4. Searching & Filtering Strings**
-
-## **Methods**
-
-* `.str.contains()` → check substring
-* `.str.startswith()`
-* `.str.endswith()`
-
-
----
-hideInToc: true
----
-
-## **Example**
-
-```python
-df = pd.DataFrame({
-    "City": ["Chennai", "Salem", "Coimbatore"]
-})
-
-filtered = df[df["City"].str.contains("ai")]
-print(filtered)
-```
-
-### **Output**
-
-```text
-      City
-0  Chennai
-```
-
-### **More Examples**
-
-```python
-df[df["City"].str.startswith("C")]
-df[df["City"].str.endswith("e")]
-```
-
-### **Insight**
-
-👉 Similar to SQL `LIKE` queries ([datascienceclubuvu.github.io][2])
-
-
----
-hideInToc: true
----
-
-
-# **5. String Length & Validation**
-
-## **Methods**
-
-* `.str.len()` → length
-* `.str.isdigit()` → numeric check
-* `.str.isalpha()` → alphabet check
-
-
----
-hideInToc: true
----
-
-
-## **Example**
-
-```python
-df = pd.DataFrame({
-    "Code": ["A123", "456", "XYZ"]
-})
-
-df["length"] = df["Code"].str.len()
-df["is_digit"] = df["Code"].str.isdigit()
-
-print(df)
-```
-
-### **Output**
-
-```text
-   Code  length  is_digit
-0  A123       4     False
-1   456       3      True
-2   XYZ       3     False
-```
-
-## **Use Case**
-
-* Data validation
-* Detect incorrect entries
-
-
----
-hideInToc: true
----
-
-# **6. Splitting Strings**
-
-## **Method**
-
-* `.str.split()`
-
-### **Example**
-
-```python
-df = pd.DataFrame({
-    "FullName": ["Alice Smith", "Bob John"]
-})
-
-df[["First", "Last"]] = df["FullName"].str.split(" ", expand=True)
-print(df)
-```
-
-### **Output**
-
-```text
-      FullName  First   Last
-0  Alice Smith  Alice  Smith
-1    Bob John    Bob   John
-```
-
-### **Insight**
-
-👉 Can create **multiple columns from one column**
-
----
-hideInToc: true
----
-
-
-# **7. Extracting Patterns (Regex)**
-
-## **Method**
-
-* `.str.extract()`
-
-### **Example**
-
-```python
-df = pd.DataFrame({
-    "Email": ["user1@gmail.com", "user2@yahoo.com"]
-})
-
-df["Domain"] = df["Email"].str.extract(r"@(.+)")
-print(df)
-```
-
-### **Output**
-
-```text
-              Email      Domain
-0  user1@gmail.com   gmail.com
-1  user2@yahoo.com   yahoo.com
-```
-
-### **Insight**
-
-👉 Extracts specific patterns using regex
-
----
-hideInToc: true
----
-
-# **8. Combining Strings**
-
-## **Method**
-
-* `.str.cat()`
-
-### **Example**
-
-```python
-df = pd.DataFrame({
-    "First": ["Alice", "Bob"],
-    "Last": ["Smith", "John"]
-})
-
-df["Full"] = df["First"].str.cat(df["Last"], sep=" ")
-print(df)
-```
-
-### **Output**
-
-```text
-   First   Last        Full
-0  Alice  Smith  Alice Smith
-1    Bob   John    Bob John
+One-Hot Encoding:
+   Blue  Green  Red
+0     0      0    1
+1     1      0    0
+2     0      1    0
+3     0      0    1
+
+Label Encoding:
+   Color  Label_Encoded
+0   Red              2
+1  Blue              0
+2 Green              1
+3   Red              2
 ```
 
 ---
 hideInToc: true
 ---
 
-# **9. Chaining String Operations (Best Practice)**
+### **Examples & Interpretation**
 
-## **Concept**
+* One-hot encoding → no relationship between categories
+* Label encoding → assigns numbers but may mislead models
 
-* Apply multiple string operations **in a single line** for cleaner and more readable code.
-
-<div class="grid grid-cols-2 gap-5 my-2">
-<div>
-
-## **Example**
-
-```python id="k3x0bq"
-import pandas as pd
-
-df = pd.DataFrame({
-    "Name": ["  ALICE@", "bob ", "ChArLie#"]
-})
-
-df["clean"] = (
-    df["Name"]
-    .str.strip()                       # remove leading/trailing spaces
-    .str.lower()                       # convert to lowercase
-    .str.replace(r"[^a-z]", "", regex=True)  # remove non-alphabetic characters
-)
-
-print(df)
-```
-
-</div>
-<div>
-
-### **Output**
-
-```text id="z8pw7c"
-        Name    clean
-0    ALICE@    alice
-1       bob       bob
-2  ChArLie#  charlie
-```
-
-</div>
-</div>
+**Insight:**
+Choosing the wrong encoding method can introduce **bias or incorrect assumptions**.
 
 ---
 hideInToc: true
 ---
 
-# **Advantages of pandas String Operations**
+### **Best Practices / Considerations**
 
-* Vectorized → fast execution
-* Clean and readable code
-* Handles missing values automatically
-* Powerful regex support
+* Use **One-Hot Encoding** for:
+
+  * Nominal (unordered) categories
+
+* Use **Ordinal Encoding** for:
+
+  * Ordered categories
+
+* Avoid **Label Encoding** unless:
+
+  * Categories have meaning in order
+  * Or model can handle it (e.g., tree-based models)
+
+* Handle:
+
+  * High cardinality → may need alternative techniques
+
+* Always avoid:
+
+  * Dummy variable trap (drop one column)
+
+---
+hideInToc: true
+---
+
+### **Key Insight for EDA**
+
+* Raw categorical data → Not usable by models
+* Encoded data → Structured, analyzable
+
+Encoding is a critical step that ensures **data compatibility with analytical methods**, while preserving meaningful relationships.
 
 
 ---
 hideInToc: true
 ---
 
-# **Common Mistakes**
-
-## ❌ Applying `.str` on non-string columns
-
-```python
-df["col"].str.lower()  # Error if not string
-```
-
-✔ Fix:
-
-```python
-df["col"] = df["col"].astype(str)
-```
-
-## ❌ Ignoring missing values
-
-✔ Fix:
-
-```python
-df["col"].fillna("").str.lower()
-```
-
-
----
-hideInToc: true
----
-
-# **Key Takeaways**
-
-* Use `.str` accessor for all string operations
-* Categories:
-
-  * Transformation
-  * Cleaning
-  * Searching
-  * Splitting
-  * Extraction
-* Supports:
-
-  * Regex
-  * Method chaining
-* Essential for **real-world data cleaning**
-
-
----
-hideInToc: true
----
-
-
-# **Introduction to Regular Expressions (Regex)**
-
-Regular Expressions (Regex) are **patterns used to match, search, extract, or manipulate text data** based on specific rules.
-
-## **What is Regular Expression (Regex)?**
-
-A Regular Expression is a sequence of characters that defines a **search pattern**, mainly used for:
-
-* Pattern matching
-* Data validation
-* Text extraction
-* Data cleaning
-
-👉 Regex is widely used in data preprocessing to handle **complex string patterns efficiently**
-
-
----
-hideInToc: true
----
-
-
-
-## **Why Regex is Important in Data Cleaning**
-
-* Handles **unstructured text data**
-* Identifies patterns like:
-
-  * Emails
-  * Phone numbers
-  * Dates
-* Enables **powerful search and replace operations**
-
-👉 Without regex, handling complex string transformations becomes inefficient and error-prone
-
-
----
-hideInToc: true
----
-
-
-# **How Regex Works (Conceptual Understanding)**
-
-Regex operates by:
-
-1. Defining a **pattern**
-2. Applying it to text
-3. Matching parts that satisfy the pattern
-
-
----
-hideInToc: true
----
-
-
-
-## **Example**
-
-```python
-import re
-
-text = "My number is 9876543210"
-
-pattern = r"\d+"
-
-result = re.findall(pattern, text)
-
-print(result)
-```
-
-### **Output**
-
-```text
-['9876543210']
-```
-
-## **Explanation**
-
-* `\d+` → matches one or more digits
-* Regex scans text → extracts matching pattern
-
-
----
-hideInToc: true
----
-
-# **Basic Regex Syntax**
-
-## **1. Literal Characters**
+### **4.4 Feature Scaling (Normalization & Standardization)**
 
 ### **Definition**
 
-Literal characters match **exact text values**
+Feature Scaling is the process of **transforming numerical features to a common scale** without distorting their relative differences. It ensures that variables with different units or magnitudes contribute **equally** during analysis and modeling.
 
-
-### **Example**
-
-```python
-import re
-text = "hello world"
-
-print(re.findall("hello", text))
-```
-
-### **Output**
-
-```text
-['hello']
-```
-
-### **Explanation**
-
-* Matches exact word `"hello"`
-* Case-sensitive by default
-
----
-hideInToc: true
----
-
-
-
-# **2. Character Classes**
-
-## **Definition**
-
-Character classes match **a set of characters instead of exact text**
-
-## **Common Character Classes**
-
-| Pattern | Meaning                           |
-| ------- | --------------------------------- |
-| `\d`    | Digit (0–9)                       |
-| `\D`    | Non-digit                         |
-| `\w`    | Word character (a-z, A-Z, 0-9, _) |
-| `\W`    | Non-word character                |
-| `\s`    | Whitespace                        |
-
-
----
-hideInToc: true
----
-
-## **Example**
-
-```python
-import re
-text = "Order123"
-
-print(re.findall(r"\d", text))
-```
-
-### **Output**
-
-```text
-['1', '2', '3']
-```
-
-## **Explanation**
-
-* `\d` extracts all digits
-
----
-hideInToc: true
----
-
-# **3. Quantifiers**
-
-## **Definition**
-
-Quantifiers define **how many times a pattern should repeat**
-
-### **Common Quantifiers**
-
-| Symbol  | Meaning               |
-| ------- | --------------------- |
-| `+`     | One or more           |
-| `*`     | Zero or more          |
-| `?`     | Zero or one           |
-| `{n}`   | Exactly n times       |
-| `{n,m}` | Between n and m times |
-
----
-hideInToc: true
----
-
-
-
-## **Example**
-
-```python
-import re
-
-text = "aaa ab aaaa"
-
-print(re.findall(r"a+", text))
-```
-
-### **Output**
-
-```text
-['aaa', 'a', 'aaaa']
-```
-
-## **Explanation**
-
-* `a+` → matches continuous sequence of "a"
-
-
----
-hideInToc: true
----
-
-# **4. Anchors**
-
-## **Definition**
-
-Anchors define **position of pattern in text**
-
-### **Types**
-
-| Symbol | Meaning         |
-| ------ | --------------- |
-| `^`    | Start of string |
-| `$`    | End of string   |
-
----
-hideInToc: true
----
-
-
-
-## **Example**
-
-```python
-import re
-
-text = "Python is great"
-
-print(re.findall(r"^Python", text))
-```
-
-### **Output**
-
-```text
-['Python']
-```
-
-## **Explanation**
-
-* Matches only if "Python" is at the beginning
+In EDA, scaling is important for understanding data behavior and preparing it for algorithms that are sensitive to **feature magnitude**.
 
 
 ---
@@ -1189,33 +635,23 @@ hideInToc: true
 ---
 
 
-
-# **5. Wildcard (Dot Operator)**
-
-## **Definition**
-
-`.` matches **any single character except newline**
+### **Key Concepts / Components**
 
 
-## **Example**
 
-```python
-import re
+#### **1. Normalization (Min-Max Scaling)**
 
-text = "cat bat rat"
+Normalization rescales data to a **fixed range**, typically ([0, 1]).
 
-print(re.findall(r".at", text))
-```
+$$
+X' = \frac{X - X_{min}}{X_{max} - X_{min}}
+$$
 
-### **Output**
+**Characteristics:**
 
-```text
-['cat', 'bat', 'rat']
-```
-
-## **Explanation**
-
-* `.at` → matches any character followed by "at"
+* Preserves relative relationships
+* Sensitive to outliers
+* Useful when data has known bounds
 
 
 ---
@@ -1223,33 +659,22 @@ hideInToc: true
 ---
 
 
+#### **2. Standardization (Z-Score Scaling)**
 
-# **6. Character Sets (Custom Matching)**
+Standardization transforms data to have:
 
-## **Definition**
+* Mean = 0
+* Standard Deviation = 1
 
-Square brackets `[ ]` define **custom set of characters**
+$$
+Z = \frac{X - \mu}{\sigma}"
+$$
 
+**Characteristics:**
 
-## **Example**
-
-```python
-import re
-
-text = "cat bat mat"
-
-print(re.findall(r"[cb]at", text))
-```
-
-### **Output**
-
-```text
-['cat', 'bat']
-```
-
-## **Explanation**
-
-* Matches words starting with `c` or `b`
+* Centers data around zero
+* Less affected by scale differences
+* Preferred for normally distributed data
 
 
 ---
@@ -1257,34 +682,14 @@ hideInToc: true
 ---
 
 
+#### **3. When Scaling is Required**
 
-# **7. Negation in Character Sets**
+Scaling is essential for algorithms that rely on **distance or gradient calculations**:
 
-## **Definition**
-
-`[^ ]` matches characters **not in the set**
-
-
-
-### **Example**
-
-```python
-import re
-
-text = "cat bat rat"
-
-print(re.findall(r"[^c]at", text))
-```
-
-#### **Output**
-
-```text
-['bat', 'rat']
-```
-
-### **Explanation**
-
-* Excludes "c" → matches others
+* K-Nearest Neighbors (KNN)
+* Support Vector Machines (SVM)
+* Gradient Descent-based models
+* Principal Component Analysis (PCA)
 
 
 ---
@@ -1292,33 +697,13 @@ hideInToc: true
 ---
 
 
+#### **4. Effect of Scaling**
 
-# **8. Grouping & Parentheses**
+* Prevents features with large values from **dominating the model**
+* Improves:
 
-## **Definition**
-
-Parentheses `( )` group patterns together and capture matches
-
-
-## **Example**
-
-```python
-import re
-
-text = "abc123 xyz456"
-
-print(re.findall(r"(\w+)(\d+)", text))
-```
-
-### **Output**
-
-```text
-[('abc', '123'), ('xyz', '456')]
-```
-
-## **Explanation**
-
-* Splits letters and numbers into groups
+  * Model convergence speed
+  * Numerical stability
 
 
 ---
@@ -1326,231 +711,64 @@ hideInToc: true
 ---
 
 
+### **Why It Matters (in EDA context)**
 
-# **9. Alternation (OR Operator)**
+* Ensures **fair comparison between features**
+* Improves **visual interpretation**
+* Prepares data for:
 
-## **Definition**
-
-`|` works as OR condition
-
-## **Example**
-
-```python
-import re
-
-text = "cat dog bird"
-
-print(re.findall(r"cat|dog", text))
-```
-
-### **Output**
-
-```text
-['cat', 'dog']
-```
-
-## **Explanation**
-
-* Matches either "cat" or "dog"
+  * Machine learning models
+  * Statistical analysis
 
 
 ---
+layout: two-cols
+layoutClass: gap-5
 hideInToc: true
 ---
 
 
+### **Common Methods / Techniques**
 
-# **10. Escape Characters**
-
-## **Definition**
-
-`\` is used to treat special characters as literals
-
-
-## **Example**
-
-```python
-import re
-
-text = "price is $100"
-
-print(re.findall(r"\$", text))
-```
-
-### **Output**
-
-```text
-['$']
-```
-
-## **Explanation**
-
-* `$` normally means end → escaped to match literal
-
-
----
-hideInToc: true
----
-
-
-
-# **Regex Functions in Python (`re` module)**
-
-## **1. `re.findall()`**
-
-### **Definition**
-
-Returns all matches as a list
-
-```python
-re.findall(pattern, text)
-```
-
-## **Example**
-
-```python
-import re
-
-text = "abc123 xyz456"
-
-print(re.findall(r"\d+", text))
-```
-
-### **Output**
-
-```text
-['123', '456']
-```
-
-
----
-hideInToc: true
----
-
-
-
-## **2. `re.search()`**
-
-### **Definition**
-
-Returns first match (if exists)
-
-
-```python
-re.search(pattern, text)
-```
-
-## **Example**
-
-```python
-match = re.search(r"\d+", "abc123")
-
-print(match.group())
-```
-
-### **Output**
-
-```text
-123
-```
-
-
----
-hideInToc: true
----
-
-
-
-## **3. `re.sub()`**
-
-### **Definition**
-
-Replaces matched patterns
-
-```python
-re.sub(pattern, replacement, text)
-```
-
-## **Example**
-
-```python
-import re
-
-text = "Price is 100"
-
-print(re.sub(r"\d+", "XXX", text))
-```
-
-### **Output**
-
-```text
-Price is XXX
-```
-
-
----
-hideInToc: true
----
-
-
-
-## **4. `re.match()`**
-
-### **Definition**
-
-Matches only at the beginning
-
-```python
-re.match(pattern, text)
-```
-
-## **Example**
-
-```python
-import re
-text = "Hello123"
-# Check if the string starts with letters
-result = re.match(r"[A-Za-z]+", text)
-if result:
-    print("Matched:", result.group())
-else:
-    print("No match")
-```
-
-## **Output**
-
-```text
-Matched: Hello
-```
-
----
-hideInToc: true
----
-
-
-
-# **Using Regex in pandas**
-
-
-## **Example**
+Using **Scikit-learn**:
 
 ```python
 import pandas as pd
+from sklearn.preprocessing import MinMaxScaler, StandardScaler
 
-df = pd.DataFrame({
-    "Email": ["user1@gmail.com", "user2@yahoo.com"]
+data = pd.DataFrame({
+    "Age": [20, 30, 40, 50],
+    "Salary": [20000, 50000, 80000, 100000]
 })
 
-df["domain"] = df["Email"].str.extract(r"@(.+)")
-print(df)
+# Normalization
+min_max_scaler = MinMaxScaler()
+normalized = min_max_scaler.fit_transform(data)
+
+# Standardization
+std_scaler = StandardScaler()
+standardized = std_scaler.fit_transform(data)
+
+print("Normalized:\n", normalized)
+print("\nStandardized:\n", standardized)
 ```
 
-### **Output**
+:: right ::
+
+### **Sample Output**
 
 ```text
-              Email       domain
-0  user1@gmail.com   gmail.com
-1  user2@yahoo.com   yahoo.com
+Normalized:
+[[0.   0.  ]
+ [0.33 0.38]
+ [0.66 0.75]
+ [1.   1.  ]]
+
+Standardized:
+[[-1.34 -1.34]
+ [-0.45 -0.45]
+ [ 0.45  0.45]
+ [ 1.34  1.34]]
 ```
 
 
@@ -1559,119 +777,18 @@ hideInToc: true
 ---
 
 
+### **Examples & Interpretation**
 
-# **Key Takeaways**
+* Before scaling:
 
-* Regex is a **powerful pattern matching tool**
-* Core components:
-  * Character classes
-  * Quantifiers
-  * Anchors
-  * Groups
-* Python `re` module provides:
-  * findall
-  * search
-  * sub
-* Widely used for:
-  * Data cleaning
-  * Validation
-  * Extraction
+  * Salary dominates due to large values
 
----
-hideInToc: true
----
+* After scaling:
 
-# **4.4 Regex in Data Cleaning**
+  * Both Age and Salary contribute equally
 
-## **What is Regex in Data Cleaning?**
-
-Regex (regular expressions) allows **pattern-based operations** to:
-
-* Extract meaningful information
-* Replace inconsistent values
-* Validate formats
-* Standardize messy text
-
-### **Definition**
-
-* Regex enables **rule-driven text transformations**, letting you clean large datasets efficiently without manual editing.
-* Instead of checking each row individually, regex performs **automated pattern matching across entire columns**.
-
----
-hideInToc: true
----
-
-
-
-# **Why Regex is Powerful in Data Cleaning**
-
-* Works on **unstructured text**
-* Handles **multiple formats simultaneously**
-* Scales to **large datasets efficiently**
-* Eliminates manual cleaning effort
-
-👉 For example, phone numbers written in different formats can be standardized using a single regex rule 
-
-
----
-hideInToc: true
----
-
-# **Core Regex Applications in Data Cleaning**
-## **1. Pattern-Based Replacement**
-
-### **Concept**
-
-Replace unwanted patterns with clean values using regex.
-
-### **Method**
-
-```python
-Series.str.replace(pattern, replacement, regex=True)
-```
-
-👉 The `regex=True` parameter enables pattern-based matching instead of literal replacement 
-
-
----
-hideInToc: true
----
-
-### **Example: Cleaning Names**
-
-```python
-import pandas as pd
-
-df = pd.DataFrame({
-    "Name": ["Alice Smith", "Charile123", "Bob  Jones"]
-})
-
-df["Name_clean"] = df["Name"].str.replace(r"Charile\d*", "Charlie", regex=True)
-
-print(df)
-```
-
-#### **Output**
-
-```text
-           Name   Name_clean
-0  Alice Smith  Alice Smith
-1   Charile123      Charlie
-2   Bob  Jones   Bob  Jones
-```
-
----
-hideInToc: true
----
-
-## **2. Removing Unwanted Characters**
-
-### **Concept**
-
-Remove noise such as:
-* Symbols
-* Special characters
-* Extra punctuation
+**Insight:**
+Scaling removes **bias caused by magnitude differences**.
 
 
 ---
@@ -1679,34 +796,27 @@ hideInToc: true
 ---
 
 
+### **Best Practices / Considerations**
 
-### **Example: Clean Phone Numbers**
+* Use **Normalization** when:
 
-```python
-df = pd.DataFrame({
-    "Phone": ["123-456-7890", "(987)654-3210", "555 123 4567"]
-})
+  * Data has fixed bounds
+  * Required for neural networks
 
-df["Phone_clean"] = df["Phone"].str.replace(r"[^\d]", "", regex=True)
+* Use **Standardization** when:
 
-print(df)
-```
+  * Data follows normal distribution
+  * Using distance-based models
 
-#### **Output**
+* Always:
 
-```text
-            Phone Phone_clean
-0    123-456-7890   1234567890
-1  (987)654-3210   9876543210
-2   555 123 4567   5551234567
-```
+  * Fit scaler on training data only
+  * Apply same transformation to test data
 
-### **Explanation**
+* Be cautious:
 
-* `[^\d]` → remove everything except digits
-* Standardizes all formats
-
-👉 Common real-world use case ([SparkCodehub][2])
+  * Scaling does not remove outliers
+  * Normalize after handling missing values
 
 
 ---
@@ -1714,319 +824,10 @@ hideInToc: true
 ---
 
 
+### **Key Insight for EDA**
 
-## **3. Extracting Specific Patterns**
+* Unscaled data → Biased analysis
+* Scaled data → Balanced interpretation
 
-### **Concept**
+Feature scaling ensures that all variables operate on a **common platform**, making analysis and modeling more reliable.
 
-Extract useful information from text into new columns.
-
-### **Method**
-
-```python
-Series.str.extract(pattern)
-```
-
-
----
-hideInToc: true
----
-
-
-
-### **Example: Extract Email Domain**
-
-```python
-df = pd.DataFrame({
-    "Email": ["user1@gmail.com", "user2@yahoo.com"]
-})
-
-df["Domain"] = df["Email"].str.extract(r"@(.+)")
-print(df)
-```
-
-#### **Output**
-
-```text
-              Email      Domain
-0  user1@gmail.com   gmail.com
-1  user2@yahoo.com   yahoo.com
-```
-
-### **Explanation**
-
-* `@(.+)` → extract everything after `@`
-* Creates structured column
-
-👉 Helps convert **raw text → structured data**
-
-
----
-hideInToc: true
----
-
-
-
-## **4. Validating Data Using Regex**
-
-### **Concept**
-
-Check whether data follows a valid format.
-
-### **Method**
-
-```python
-Series.str.contains(pattern)
-```
-
-👉 Returns True/False for each row ([programiz.com][4])
-
-
----
-hideInToc: true
----
-
-### **Example: Validate Email Format**
-
-```python
-df = pd.DataFrame({
-    "Email": ["user@gmail.com", "invalid_email", "test@yahoo.com"]
-})
-df["Valid"] = df["Email"].str.contains(r"@[\w.-]+\.\w+$", regex=True)
-
-print(df)
-```
-
-#### **Output**
-
-```text
-              Email  Valid
-0   user@gmail.com   True
-1    invalid_email  False
-2  test@yahoo.com   True
-```
-
-### **Explanation**
-
-* Pattern ensures:
-
-  * `@` present
-  * domain exists
-  * proper extension
-
----
-hideInToc: true
----
-
-
-
-## **5. Splitting Text Using Regex**
-
-### **Concept**
-
-Split strings using multiple delimiters.
-
-
----
-hideInToc: true
----
-
-### **Example**
-
-```python
-df = pd.DataFrame({
-    "Text": ["Name:John", "City-Chennai", "Age 25"]
-})
-df["Split"] = df["Text"].str.split(r"[:\-\s]", regex=True)
-
-print(df)
-```
-
-
-#### **Output**
-
-```text
-           Text         Split
-0     Name:John   [Name, John]
-1  City-Chennai [City, Chennai]
-2        Age 25      [Age, 25]
-```
-
-### **Explanation**
-
-* `[:\-\s]` → split on:
-
-  * colon `:`
-  * hyphen `-`
-  * space
-
----
-hideInToc: true
----
-
-## **6. Standardizing Data Formats**
-
-### **Concept**
-
-Convert inconsistent formats into a standard structure.
-
-
----
-hideInToc: true
----
-
-### **Example: Format Phone Numbers**
-
-```python
-df = pd.DataFrame({
-    "Phone": ["1234567890", "9876543210"]
-})
-df["Formatted"] = df["Phone"].str.replace(
-    r"(\d{3})(\d{3})(\d{4})",
-    r"\1-\2-\3",
-    regex=True
-)
-
-print(df)
-```
-
-#### **Output**
-
-```text
-        Phone     Formatted
-0  1234567890  123-456-7890
-1  9876543210  987-654-3210
-```
-
-### **Explanation**
-
-* `(\d{3})(\d{3})(\d{4})` → groups digits
-* `\1-\2-\3` → formats them
-
----
-hideInToc: true
----
-
-
-
-## **7. Case-Insensitive Cleaning**
-
-### **Concept**
-
-Match patterns regardless of case.
-
----
-hideInToc: true
----
-
-### **Example**
-
-```python
-df = pd.DataFrame({
-    "Status": ["Active", "inactive", "ACTVE"]
-})
-df["Clean"] = df["Status"].str.replace(r"(?i)active", "Active", regex=True)
-
-print(df)
-```
-
-#### **Output**
-
-```text
-     Status   Clean
-0    Active  Active
-1  inactive  Active
-2     ACTVE   ACTVE
-```
-
-### **Explanation**
-
-* `(?i)` → case-insensitive flag
-* Matches all variations
-
-👉 Useful for **category standardization** ([SparkCodehub][2])
-
----
-hideInToc: true
----
-
-## **Real-World Combined Example**
-
-```python
-import pandas as pd
-
-df = pd.DataFrame({
-    "Name": ["John123", "Alice@", "Bob!!"],
-    "Phone": ["123-456-7890", "(987)654-3210", "555 123 4567"]
-})
-# Clean names
-df["Name"] = df["Name"].str.replace(r"[^a-zA-Z]", "", regex=True)
-# Clean phone numbers
-df["Phone"] = df["Phone"].str.replace(r"[^\d]", "", regex=True)
-
-print(df)
-```
-
-#### **Output**
-
-```text
-    Name       Phone
-0   John  1234567890
-1  Alice  9876543210
-2    Bob  5551234567
-```
-
----
-hideInToc: true
----
-
-
-
-## **Best Practices for Regex in Data Cleaning**
-
-### **1. Always Test Patterns**
-
-* Use small sample data before applying to full dataset
-
-### **2. Use Raw Strings (`r""`)**
-
-* Avoid escape issues
-
-### **3. Handle Missing Values**
-
-```python
-df["col"].fillna("").str.replace(...)
-```
-
-### **4. Avoid Over-Complex Patterns**
-
-* Keep regex readable and maintainable
-
-### **5. Use Vectorized Operations**
-
-* Avoid loops → use `.str` methods
-  👉 Vectorized regex is significantly faster for large datasets ([pythontutorials.net][5])
-
-
----
-hideInToc: true
----
-
-
-
-# **Key Takeaways**
-
-* Regex enables:
-
-  * Replacement
-  * Extraction
-  * Validation
-  * Standardization
-* Core pandas methods:
-
-  * `.str.replace()`
-  * `.str.extract()`
-  * `.str.contains()`
-  * `.str.split()`
-* Essential for:
-  👉 Real-world messy text data

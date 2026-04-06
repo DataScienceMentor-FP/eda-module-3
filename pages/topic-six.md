@@ -1,397 +1,834 @@
-# **Reproducible Cleaning Pipelines**
+# **Outlier Detection & Treatment**
 
-## **What is a Data Cleaning Pipeline?**
+### **6.1 What are Outliers?**
 
-A data cleaning pipeline is a **structured sequence of steps applied to raw data to transform it into clean, analysis-ready data**.
 
-## **Definition**
+### **Definition**
 
-A reproducible cleaning pipeline is a **repeatable, consistent, and well-documented workflow** that ensures:
+Outliers are data points that **significantly differ from the rest of the observations** in a dataset. They lie **far away from the central pattern** and may indicate **variability, anomalies, or errors**.
 
-* Same input → Same output
-* Anyone can rerun the process and get identical results
-
-👉 Reproducibility means *“you (or someone else) can rerun the code later and get the same result”* 
+👉 In simple terms:
+*Outliers are unusual or extreme values that do not follow the general trend of the data.*
 
 ---
 hideInToc: true
 ---
 
-## **Why Reproducible Pipelines are Important**
+### **Key Concepts / Components**
 
-* Ensures **consistency across runs**
-* Enables **team collaboration**
-* Helps in **debugging and auditing**
-* Critical for **production systems and ML pipelines**
 
-👉 In real-world projects, data cleaning is not a one-time step — it must be **repeatable and automated** 
 
----
-hideInToc: true
----
+#### **1. Types of Outliers**
 
-# **Core Idea: Think in Pipelines**
 
-Instead of writing random cleaning code, structure your workflow into stages:
 
-## **Typical Pipeline Structure**
+##### **a. Global (Point) Outliers**
 
-1. Data Ingestion
-2. Data Cleaning
-3. Feature Engineering
-4. Output / Export
+* Individual data points far from the majority
 
-👉 This structured approach improves clarity and maintainability ([learncodepro.com][1])
+**Example:**
+
+* Dataset: `[10, 12, 15, 18, 100]`
+* Here, **100** is an outlier
 
 ---
 hideInToc: true
 ---
 
-# **1. Writing Reusable Functions**
+##### **b. Contextual Outliers**
 
-## **Concept**
+* Data points that are unusual in a **specific context**
 
-Break data cleaning (or any programming task) into **small, focused, reusable functions**.
-Each function should ideally handle **one specific responsibility**—for example, removing null values, formatting text, or standardizing dates.
+**Example:**
 
-### **Why?**
+* Temperature of 30°C:
 
-* **Improves readability**
+  * Normal in summer
+  * Outlier in winter
 
-* **Enables reuse**
+<br/>
 
-* **Easier debugging**
+##### **c. Collective Outliers**
 
-* **Enhances maintainability**
+* A group of data points that behave abnormally together
 
-* **Supports scalability**
+**Example:**
+
+* Sudden spike in network traffic
 
 ---
-layout: two-cols
-layoutClass: gap-5
 hideInToc: true
 ---
 
-## **Example**
+#### **2. Causes of Outliers**
+
+* Data entry errors
+* Measurement errors
+* Natural variability
+* Rare events
+* System faults
+
+<br/>
+
+#### **3. Impact of Outliers**
+
+Outliers can significantly affect:
+
+* **Mean** → Highly sensitive
+* **Standard deviation** → Increases
+* **Model performance** → Can distort results
+* **Statistical tests** → May become unreliable
+
+---
+hideInToc: true
+---
+
+### **Why It Matters (in EDA context)**
+
+* Helps identify:
+
+  * Data quality issues
+  * Rare but important events
+* Improves:
+
+  * Data accuracy
+  * Model performance
+* Essential for:
+
+  * Reliable statistical analysis
+
+---
+hideInToc: true
+---
+
+### **Simple Detection Intuition**
+
+Outliers are typically:
+
+* Far from:
+
+  * Mean
+  * Median
+* Located in:
+
+  * Extreme tails of distribution
+
+---
+hideInToc: true
+---
+
+### **Common Methods (Overview)**
+
+Outliers are detected using:
+
+* Statistical methods:
+
+  * Z-score
+  * IQR (Interquartile Range)
+
+* Visualization:
+
+  * Boxplots
+  * Scatter plots
+
+---
+hideInToc: true
+---
+
+### **Example**
+
+Dataset:
+`[10, 12, 15, 18, 100]`
+
+* Most values lie between 10–20
+* Value **100** is far away → Outlier
+
+---
+hideInToc: true
+---
+
+### **Code Example (Basic Detection)**
 
 ```python
 import pandas as pd
 
-def remove_nulls(df):
-    return df.dropna()
+data = pd.Series([10, 12, 15, 18, 100])
 
-def convert_types(df):
-    df["age"] = pd.to_numeric(df["age"], errors="coerce")
-    return df
+# Simple threshold method
+outliers = data[data > 50]
 
-def clean_data(df):
-    df = remove_nulls(df)
-    df = convert_types(df)
-    return df
-# Usage
-df = pd.DataFrame({
-    "name": ["A", "B", "C"],
-    "age": ["25", "30", "invalid"]
-})
-
-cleaned = clean_data(df)
-print(cleaned)
+print("Outliers:\n", outliers)
 ```
 
-:: right ::
 
-### **Output**
+### **Sample Output**
 
-```text
-  name   age
-0    A  25.0
-1    B  30.0
 ```
-
-### **Explanation**
-
-* Each function performs **one task**
-* `clean_data()` acts as a **pipeline controller**
-
-👉 Modularization improves maintainability ([geeksforgeeks.org][3])
-
----
-layout: two-cols
-layoutClass: gap-5
-hideInToc: true
----
-
-# **2. Avoiding Hardcoding**
-
-## **Problem**
-Hardcoding values makes pipelines:
-* Rigid
-* Difficult to reuse
-
-### **Bad Practice**
-
-```python
-df = pd.read_csv("data_2025.csv")
+Outliers:
+4    100
 ```
-
-### **Good Practice**
-
-```python
-FILE_PATH = "data_2025.csv"
-
-df = pd.read_csv(FILE_PATH)
-```
-:: right ::
-
-### **Explanation**
-
-* Use variables/config
-* Makes pipeline flexible
-
-👉 Parameterization improves reproducibility
-
----
-layout: two-cols
-layoutClass: gap-5
-hideInToc: true
----
-
-# **3. Creating a Complete Pipeline Function**
-
-## **Example**
-
-```python
-def cleaning_pipeline(df):
-    df = df.copy()
-    # Remove missing values
-    df = df.dropna()
-    # Convert types
-    df["age"] = pd.to_numeric(df["age"], errors="coerce")
-    # Remove duplicates
-    df = df.drop_duplicates()    
-    return df
-# Sample Data
-df = pd.DataFrame({
-    "name": ["A", "B", "B"],
-    "age": ["25", "invalid", "invalid"]
-})
-
-cleaned = cleaning_pipeline(df)
-print(cleaned)
-```
-
-:: right ::
-
-### **Output**
-
-```text
-  name   age
-0    A  25.0
-```
-
-### **Explanation**
-
-* Pipeline applies multiple steps sequentially
-* Always returns clean dataset
 
 ---
 hideInToc: true
 ---
 
-# **4. Using Method Chaining (Advanced Pipeline)**
+### **Best Practices / Considerations**
 
-## **Concept**
+* Do not remove outliers blindly
 
-Chain multiple operations in a **single readable flow**
+* First identify:
+
+  * Error or valid extreme value
+
+* Use domain knowledge before deciding
+
+* Consider:
+
+  * Impact on analysis
+  * Business relevance
+
+---
+hideInToc: true
+---
+
+### **Key Insight for EDA**
+
+* Outliers are not always "bad data"
+* They can be:
+
+  * Errors → Should be corrected/removed
+  * Insights → Should be investigated
+
+
+---
+hideInToc: true
+---
+
+### **6.2 Detecting Outliers (IQR Method)**
+
+### **Definition**
+
+The IQR (Interquartile Range) Method is a statistical technique used to **detect outliers based on the spread of the middle 50% of the data**. It identifies values that fall **significantly below or above the typical range**.
+
+👉 It is one of the most **robust and widely used methods** for outlier detection.
+
+
+---
+hideInToc: true
+---
+
+### **Key Concepts / Components**
+
+#### **1. Quartiles**
+
+Quartiles divide data into **four equal parts**:
+
+* **Q1 (25th percentile)** → Lower quartile
+* **Q2 (Median / 50th percentile)**
+* **Q3 (75th percentile)** → Upper quartile
+
+
+---
+hideInToc: true
+---
+
+#### **2. Interquartile Range (IQR)**
+
+$$
+IQR = Q3 - Q1
+$$
+
+* Represents the **spread of the middle 50%** of data
+* Resistant to outliers
+
+<br/>
+
+#### **3. Outlier Boundaries**
+
+$$
+\text{Lower Bound} = Q1 - 1.5 \times IQR
+
+\text{Upper Bound} = Q3 + 1.5 \times IQR
+$$
+
+* Values outside this range are considered **outliers**
+
+
+---
+hideInToc: true
+---
+
+### **Why It Matters (in EDA context)**
+
+* Detects outliers **without being affected by extreme values**
+* More reliable than mean-based methods
+* Works well for:
+
+  * Skewed data
+  * Real-world datasets
+
+
+---
+hideInToc: true
+---
+
+### **Step-by-Step Process**
+
+1. Sort the data
+2. Calculate:
+
+   * Q1 and Q3
+3. Compute IQR
+4. Determine bounds:
+
+   * Lower bound
+   * Upper bound
+5. Identify values outside bounds
+
+
+---
+hideInToc: true
+---
 
 ### **Example**
 
-```python
-df = (df
-      .dropna()
-      .assign(age=lambda x: pd.to_numeric(x["age"], errors="coerce"))
-      .drop_duplicates()
-     )
+Dataset:
+`[10, 12, 15, 18, 100]`
 
-print(df)
-```
+* Q1 = 12
 
-### **Explanation**
+* Q3 = 18
 
-* Each step flows into the next
-* Cleaner and more readable
+* IQR = 6
 
-👉 Method chaining is a recommended pandas practice
+* Lower Bound = 12 − 1.5×6 = 3
 
----
-hideInToc: true
----
+* Upper Bound = 18 + 1.5×6 = 27
 
-# **5. Using `.pipe()` for Custom Functions**
+👉 Outlier: **100** (since > 27)
 
-## **Concept**
-
-Integrate custom functions into pipelines
-
-### **Example**
-
-```python
-def clean_age(df):
-    df["age"] = pd.to_numeric(df["age"], errors="coerce")
-    return df
-
-df = (df
-      .dropna()
-      .pipe(clean_age)
-     )
-
-print(df)
-```
-
-### **Explanation**
-
-* `.pipe()` allows inserting custom logic
-* Keeps pipeline readable
 
 ---
 hideInToc: true
 ---
 
-# **6. Validation in Pipelines**
+### **Common Methods / Techniques**
 
-## **Concept**
-
-Always validate after cleaning
-
-### **Example**
-
-```python
-assert df["age"].isnull().sum() == 0
-```
-
-### **Explanation**
-
-* Ensures no missing values remain
-* Prevents silent errors
-
-👉 Validation ensures data quality ([Calmops][5])
-
----
-hideInToc: true
----
-
-# **7. Logging Changes**
-
-## **Concept**
-
-Track what changes were made
-
-### **Example**
-
-```python
-log = {
-    "rows_before": len(df),
-    "rows_after": len(cleaned)
-}
-
-print(log)
-```
-
-### **Explanation**
-
-* Helps debugging
-* Useful for auditing
-
----
-hideInToc: true
----
-
-# **8. Preserve Raw Data**
-
-## **Best Practice**
-
-```python
-df_original = df.copy()
-```
-
-## **Why?**
-
-* Prevents data loss
-* Allows rollback
-
-👉 Always keep original dataset safe
-
----
-layout: two-cols
-layoutClass: gap-5
-hideInToc: true
----
-
-# **9. Full Real-World Pipeline Example**
+Using **Pandas**:
 
 ```python
 import pandas as pd
 
-def cleaning_pipeline(df):
-    df = df.copy()
-    # Step 1: Remove nulls
-    df = df.dropna()
-    # Step 2: Convert types
-    df["age"] = pd.to_numeric(df["age"], errors="coerce")
-    # Step 3: Remove duplicates
-    df = df.drop_duplicates()
-    return df
-# Raw Data
-df = pd.DataFrame({
-    "name": ["Alice", "Bob", "Bob", None],
-    "age": ["25", "30", "30", "22"]
-})
-cleaned = cleaning_pipeline(df)
+data = pd.Series([10, 12, 15, 18, 100])
 
-print(cleaned)
+Q1 = data.quantile(0.25)
+Q3 = data.quantile(0.75)
+IQR = Q3 - Q1
+
+lower_bound = Q1 - 1.5 * IQR
+upper_bound = Q3 + 1.5 * IQR
+
+outliers = data[(data < lower_bound) | (data > upper_bound)]
+
+print("Outliers:\n", outliers)
+```
+
+
+### **Sample Output**
+
+```text
+Outliers:
+4    100
+```
+
+---
+hideInToc: true
+---
+
+
+### **Visualization Insight (Boxplot Logic)**
+
+* Box → IQR (Q1 to Q3)
+* Line inside box → Median
+* Whiskers → Boundaries
+* Points outside whiskers → Outliers
+
+---
+hideInToc: true
+---
+
+
+### **Best Practices / Considerations**
+
+* Use IQR for:
+
+  * Non-normal or skewed distributions
+
+* Adjust multiplier if needed:
+
+  * 1.5 → standard
+  * 3.0 → extreme outliers
+
+* Combine with:
+
+  * Visualization (boxplots)
+  * Domain knowledge
+
+---
+hideInToc: true
+---
+
+
+### **Limitations**
+
+* May misclassify:
+
+  * Valid extreme values as outliers
+* Less effective for:
+
+  * Very small datasets
+
+---
+hideInToc: true
+---
+
+
+### **Key Insight for EDA**
+
+* IQR focuses on **middle data (robust region)**
+* Outliers are detected based on **deviation from this stable region**
+
+
+---
+hideInToc: true
+---
+
+### **6.3 Detecting Outliers (Z-Score Method)**
+
+### **Definition**
+
+The Z-Score Method is a statistical technique used to **detect outliers by measuring how far a data point is from the mean in terms of standard deviations**.
+
+👉 In simple terms:
+*It tells how unusual a value is compared to the average.*
+
+---
+hideInToc: true
+---
+
+### **Key Concepts / Components**
+
+
+#### **1. Z-Score Formula**
+
+$$
+Z = \frac{X - \mu}{\sigma}
+$$
+
+* $(X)$ → Data point
+* $(\mu)$ → Mean of the dataset
+* $(\sigma)$ → Standard deviation
+
+---
+hideInToc: true
+---
+
+#### **2. Interpretation of Z-Score**
+
+| Z-Score Value | Meaning            |
+| ------------- | ------------------ |
+| 0             | Exactly at mean    |
+| ±1            | Close to mean      |
+| ±2            | Moderate deviation |
+| ±3 or beyond  | Potential outlier  |
+
+👉 Common rule:
+
+* (|Z| > 3) → Outlier
+
+---
+hideInToc: true
+---
+
+#### **3. Standardization Concept**
+
+* Z-score converts data into a **standard normal scale**
+* Makes values **comparable across datasets**
+
+---
+hideInToc: true
+---
+
+### **Why It Matters**
+
+* Identifies **extreme values based on statistical distance**
+* Useful when:
+
+  * Data is normally distributed
+* Helps in:
+
+  * Data cleaning
+  * Anomaly detection
+
+---
+hideInToc: true
+---
+
+### **Step-by-Step Process**
+
+1. Compute mean $((\mu))$
+2. Compute standard deviation $((\sigma))$
+3. Calculate Z-score for each value
+4. Identify values where:
+
+   * (|Z| > 3)
+
+---
+hideInToc: true
+---
+
+### **Example**
+
+Dataset:
+`[10, 12, 15, 18, 100]`
+
+* Mean ≈ 31
+
+* Standard deviation ≈ large (due to 100)
+
+* Z-score of 100 → very high
+
+👉 Identified as outlier
+
+---
+layout: two-cols
+layoutClass: gap-5
+hideInToc: true
+---
+
+### **Common Methods / Techniques**
+
+Using **Scipy**:
+
+```python
+import numpy as np
+from scipy import stats
+
+data = np.array([10, 12, 15, 18, 100])
+
+z_scores = stats.zscore(data)
+
+# Identify outliers
+outliers = data[np.abs(z_scores) > 3]
+
+print("Z-scores:", z_scores)
+print("Outliers:", outliers)
 ```
 
 :: right ::
 
-### **Output**
+### **Sample Output (Approx)**
 
-```text
-    name   age
-0  Alice  25.0
-1    Bob  30.0
+```
+Z-scores: [-0.62 -0.56 -0.47 -0.36  2.01]
+Outliers: []
+```
+
+<br/>
+
+### **Important Observation**
+
+* In small datasets, extreme values may **not exceed ±3 threshold**
+* Hence, Z-score may sometimes **miss obvious outliers**
+
+---
+hideInToc: true
+---
+
+### **Best Practices / Considerations**
+
+* Use Z-score when:
+
+  * Data is approximately **normally distributed**
+
+* Avoid when:
+
+  * Data is heavily skewed
+  * Small dataset size
+
+* Combine with:
+
+  * IQR method
+  * Visualization
+
+---
+hideInToc: true
+---
+
+### **Limitations**
+
+* Sensitive to:
+
+  * Outliers (they affect mean & std deviation)
+* Assumes:
+
+  * Normal distribution
+
+---
+hideInToc: true
+---
+
+### **Z-Score vs IQR**
+
+| Feature      | Z-Score         | IQR Method    |
+| ------------ | --------------- | ------------- |
+| Based on     | Mean & Std Dev  | Quartiles     |
+| Distribution | Normal required | No assumption |
+| Robustness   | Less robust     | More robust   |
+
+---
+hideInToc: true
+---
+
+### **Key Insight for EDA**
+
+* Z-score measures **statistical distance from mean**
+* Best for:
+
+  * Clean, normally distributed data
+
+
+---
+hideInToc: true
+---
+
+### **6.4 Handling Outliers**
+
+### **Definition**
+
+Handling Outliers refers to the process of **treating or managing extreme values** in a dataset to ensure they do not **distort analysis or model performance**, while still preserving meaningful information.
+
+👉 The goal is **not always to remove outliers**, but to handle them appropriately based on context.
+
+---
+
+### **Key Concepts / Approaches**
+
+#### **1. Removal (Trimming)**
+
+* Outliers are **completely removed** from the dataset
+
+**When to use:**
+
+* Data entry or measurement errors
+* Clearly irrelevant data
+
+**Limitation:**
+
+* May lead to **loss of important information**
+* Can introduce bias if overused 
+
+---
+hideInToc: true
+---
+
+#### **2. Capping (Winsorization)**
+
+* Replace extreme values with **upper/lower limits (thresholds)**
+
+**Example:**
+
+* Values above 99th percentile → replaced with 99th percentile
+
+**Advantages:**
+
+* Retains all data points
+* Reduces extreme influence
+
+👉 Also known as **Winsorization** 
+
+---
+hideInToc: true
+---
+
+#### **3. Imputation**
+
+* Replace outliers with:
+
+  * Mean
+  * Median
+  * Mode
+
+**When to use:**
+
+* When outliers are likely due to noise
+* Median preferred for skewed data
+
+---
+hideInToc: true
+---
+
+#### **4. Transformation**
+
+* Apply mathematical transformations:
+
+Examples:
+
+* Log transformation
+* Square root transformation
+
+**Purpose:**
+
+* Reduce skewness
+* Compress extreme values
+
+---
+hideInToc: true
+---
+
+#### **5. Binning (Discretization)**
+
+* Convert continuous values into **ranges (bins)**
+
+**Example:**
+
+* Income → Low / Medium / High
+
+**Use case:**
+
+* When exact values are less important than categories
+
+---
+hideInToc: true
+---
+
+#### **6. Using Robust Methods**
+
+* Use statistical techniques that are **less sensitive to outliers**
+
+Examples:
+
+* Median instead of mean
+* IQR instead of standard deviation
+
+👉 These methods reduce the impact without removing data
+
+---
+hideInToc: true
+---
+
+#### **7. Treating Based on Context**
+
+* Not all outliers should be removed
+
+**Examples:**
+
+* Fraud detection → Outliers are important
+* Medical anomalies → Critical insights
+
+👉 Outliers may represent **rare but valuable information**
+
+---
+hideInToc: true
+---
+
+### **Why It Matters (in EDA context)**
+
+* Prevents:
+
+  * Distorted statistics
+  * Misleading insights
+
+* Improves:
+
+  * Model accuracy
+  * Data quality
+
+* Ensures:
+
+  * Reliable decision-making
+
+---
+hideInToc: true
+---
+
+### **Common Methods / Techniques**
+
+```python
+import pandas as pd
+import numpy as np
+
+data = pd.Series([10, 12, 15, 18, 100])
+
+# Capping using IQR
+Q1 = data.quantile(0.25)
+Q3 = data.quantile(0.75)
+IQR = Q3 - Q1
+
+lower = Q1 - 1.5 * IQR
+upper = Q3 + 1.5 * IQR
+
+# Apply capping
+data_capped = np.where(data > upper, upper,
+               np.where(data < lower, lower, data))
+
+print("Capped Data:", data_capped)
+```
+
+### **Sample Output**
+
+```
+Capped Data: [10 12 15 18 27]
 ```
 
 ---
 hideInToc: true
 ---
 
-# **Best Practices Summary**
+### **Best Practices / Considerations**
 
-### **1. Prefer Vectorization**
-* Avoid loops
-### **2. Optimize Data Types**
-* Use smaller types
-
-### **3. Avoid `.apply()` When Possible**
-* Use built-in operations
-
-### **4. Reduce Memory Usage**
-* Use category types
-* Process in chunks
-
-### **5. Avoid Redundant Computation**
-* Store intermediate results
-### **6. Use Built-in Functions**
-* `groupby()`, `merge()`, etc.
-
----
-hideInToc: true
----
-
-# **Key Takeaways**
-
-* Performance = **speed + memory efficiency**
-* Vectorization is the most important optimization
-* Loops are slow due to Python overhead
 * Always:
-  👉 think in terms of **column operations, not row operations**
+
+  * Investigate cause before handling
+
+* Do not:
+
+  * Remove blindly
+
+* Choose method based on:
+
+  * Data distribution
+  * Business context
+
+* Validate impact:
+
+  * Before vs After comparison
+
+* Document:
+
+  * All transformations applied
+
+---
+hideInToc: true
+---
+
+### **Comparison of Methods**
+
+| Method         | Data Loss | Robustness | Use Case             |
+| -------------- | --------- | ---------- | -------------------- |
+| Removal        | High      | Medium     | Errors only          |
+| Capping        | None      | High       | Skewed data          |
+| Imputation     | Low       | Medium     | Missing/noisy values |
+| Transformation | None      | High       | Skewed distributions |
+
+---
+hideInToc: true
+---
+
+### **Key Insight for EDA**
+
+* Outlier handling is **context-driven, not rule-based**
+* The goal is to:
+
+  * Reduce noise
+  * Preserve meaningful extremes

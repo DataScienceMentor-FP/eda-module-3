@@ -1,6 +1,6 @@
 # Exploratory Data Analysis (EDA)
 
-### Module II: Robust Data Cleaning & Preprocessing
+### Module III: Statistical Analysis & Feature Engineering
 
 
 To start the slide show:

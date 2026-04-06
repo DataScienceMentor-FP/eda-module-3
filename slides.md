@@ -3,7 +3,7 @@
 theme: seriph
 # random image from a curated Unsplash collection by Anthony
 # like them? see https://unsplash.com/collections/94734566/slidev
-background: https://picsum.photos/id/88/1900/1080?blur=4
+background: https://picsum.photos/id/89/1900/1080?blur=4
 # some information about your slides (markdown enabled)
 title: EDA Slides
 info: |
@@ -78,7 +78,7 @@ hideInToc: true
 transition: slide-left
 ---
 
-# Module II: Robust Data Cleaning & Preprocessing
+# Module III: Statistical Analysis & Feature Engineering
 By DataScience Mentor | FACEPrep Campus
 
 ---
@@ -97,30 +97,35 @@ transition: slide-left
 <Toc text-xs minDepth="1" maxDepth="2" />
 
 
+
 ---
 src: ./pages/topic-one.md
 ---
+
 
 ---
 src: ./pages/topic-two.md
 ---
 
+
 ---
 src: ./pages/topic-three.md
 ---
+
 
 ---
 src: ./pages/topic-four.md
 ---
 
+
 ---
 src: ./pages/topic-five.md
 ---
 
+
 ---
 src: ./pages/topic-six.md
 ---
-
 
 ---
 layout: intro
